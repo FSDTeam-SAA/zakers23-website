@@ -1,8 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
-
-const WaterfrontPage = dynamic(() => import("./waterfront-page"), { ssr: true });
+import WaterfrontPage from "./waterfront-page";
 
 export default function WaterfrontPageWrapper({ initialListings }: { initialListings?: any[] }) {
   return <WaterfrontPage initialListings={initialListings} />;

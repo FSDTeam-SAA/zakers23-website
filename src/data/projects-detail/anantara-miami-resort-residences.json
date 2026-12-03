@@ -68,7 +68,7 @@
       "milestone": "At closing (Est. 2030)"
     }
   ],
-  "description": "Anantara Residences Miami marks the North American debut of Anantara Hotels & Resorts, the award-winning luxury hospitality brand of Minor Hotels. The 50-story landmark at 3601 Biscayne Boulevard sits where Edgewater, the Design District, Midtown, Wynwood, and Miami Beach converge. One Thousand Group developed the tower in partnership with Minor Hotels, with architecture by Kohn Pedersen Fox and interiors by Patricia Urquiola. The building delivers 200 total residences in two collections, plus 50 hotel suites owned and operated by Anantara for the life of the building.",
+  "description": "Anantara Miami Resort & Residences marks the North American debut of Anantara Hotels & Resorts, the award-winning luxury hospitality brand of Minor Hotels. The 50-story landmark at 3601 Biscayne Boulevard sits where Edgewater, the Design District, Midtown, Wynwood, and Miami Beach converge. One Thousand Group developed the tower in partnership with Minor Hotels, with architecture by Kohn Pedersen Fox and interiors by Patricia Urquiola. The building delivers 200 total residences in two collections, plus 50 hotel suites owned and operated by Anantara for the life of the building.",
   "developer": "One Thousand Group · Minor Hotels",
   "discoveryEngine": {
     "lifestyle": [
@@ -99,7 +99,7 @@
   "editorialLine": "Without end. Anantara arrives in America.",
   "featureVideo": {
     "src": "/anantara/anantara-cutaways.mp4",
-    "poster": "/images/anantara/anantara-miami-resort-residences-exterior.webp",
+    "poster": "/images/anantara/hero-day.webp",
     "label": "Anantara Miami Resort & Residences",
     "tagline": "North America's first Anantara — a 50-story Biscayne Bay tower where Edgewater, the Design District, and Wynwood converge.",
     "uploadDate": "2026-09-03"
@@ -159,9 +159,9 @@
   "hideTeamCredits": false,
   "hoa": "$2.20 / sq ft",
   "id": 42,
-  "img": "/images/anantara/anantara-miami-resort-residences-exterior.webp",
+  "img": "/images/anantara/hero-day.webp",
   "imgs": [
-    "/images/anantara/anantara-miami-resort-residences-exterior.webp",
+    "/images/anantara/hero-day.webp",
     "/images/anantara/hero-dusk.webp",
     "/images/anantara/amenity-deck.webp",
     "/images/anantara/pool-1.webp",
@@ -181,7 +181,7 @@
     "/images/anantara/porte-cochère-1.webp",
     "/images/anantara/porte-cochère-2.webp",
     "/images/anantara/streetscape.webp",
-    "/images/anantara/anantara-miami-resort-residences-aerial.webp",
+    "/images/anantara/aerial-helipad-day.webp",
     "/images/anantara/aerial-helipad-sunset.webp",
     "/images/anantara/vignette-1.webp",
     "/images/anantara/vignette-2.webp",
@@ -321,14 +321,14 @@
   "name": "Anantara Miami Resort & Residences",
   "neighborhood": "Edgewater",
   "percentSold": null,
-  "priceFrom": "From $1,800,000",
-  "priceFromDisplay": "$1.8M+",
+  "priceFrom": "From $1.8M",
+  "priceFromDisplay": "From $1.8M",
   "pricePerSqft": null,
   "privacyScore": 62,
   "rentalPolicy": "Optional hotel rental program on resort residences · 6-month minimum on private residences",
   "residenceContent": "<p class=\"prop-residence-intro\">The tower splits into two distinct residential products above the hotel podium. Resort Residences on floors 11 through 22 comprise 100 fully furnished homes by Patricia Urquiola with 10-foot ceilings, a dedicated arrival lobby, and optional participation in Anantara's hotel rental management program. Private Residences on floors 23 through 47 comprise 100 unfurnished homes with 11-foot ceilings, private elevators, a separate lobby and elevator bank, and exclusive access to the seventh-floor private amenity deck in addition to the full hotel program. Both collections share in-residence dining, room service, house car service, and the project's 130,000-square-foot indoor and outdoor amenity stack, including a 30,000-square-foot Vitality and Longevity Center on the sixth floor, six food and beverage concepts with a Michelin-starred anchor, and a full-service beach club with dedicated transportation. A rooftop helipad offers preferred access to BLADE charter services.</p>",
   "salesTeam": "ONE Sotheby's International Realty (Exclusive)",
-  "shortName": "Anantara Residences Miami",
+  "shortName": "Anantara Miami Resort & Residences",
   "slug": "anantara-miami-resort-residences",
   "stage": "preconstruction",
   "statusRemark": "Public launch later in 2026 · Closing targeted Q4 2030 · Early-access inquiries open.",

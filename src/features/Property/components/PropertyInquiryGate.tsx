@@ -24,7 +24,7 @@ export default function PropertyInquiryGate({ name, project, onUnlock }: Propert
     router.refresh();
   };
 
-  const bgImage = project?.img || project?.imgs?.[0] || "/images/anantara/anantara-miami-resort-residences-aerial.webp";
+  const bgImage = project?.img || project?.imgs?.[0] || "/images/anantara/aerial-helipad-day.webp";
 
   return (
     <main className="property-gate-container">

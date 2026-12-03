@@ -1,5 +1,6 @@
 "use client";
 
+import { CLAIM_SOURCES } from "@/src/lib/site-config";
 import Image from "next/image";
 import { useInquiry } from "@/src/features/inquiry/components/inquiry-provider";
 
@@ -63,6 +64,9 @@ export function AdvisorSection() {
               >
                 Hundreds of millions sold.
               </p>
+              {CLAIM_SOURCES.advisorTrackRecord && (
+                <p className="m-0 mt-1 text-[11px] text-[#8f96ab]">{CLAIM_SOURCES.advisorTrackRecord}</p>
+              )}
             </div>
             <div className="border-l border-[#ddd8cd] pl-4">
               <span className="text-[11px] uppercase tracking-[0.2em] text-[#8f96ab] font-medium block mb-1">

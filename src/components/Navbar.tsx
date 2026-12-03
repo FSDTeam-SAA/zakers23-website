@@ -93,10 +93,10 @@ export function Navbar({
     <header className={headerClasses}>
       <div className="site-header-inner">
         {/* Brand Logo */}
-        <Link href="/" className="brand shrink-0" aria-label="Miami New Development Home">
+        <Link href="/" className="brand shrink-0" aria-label="The Miami Condo Source home">
           <Image
             src={isLight ? "/images/MCS_Stacked_LightBackground.png" : "/images/MCS_Stacked_DarkBackground.png"}
-            alt="Miami New Development"
+            alt="The Miami Condo Source"
             width={210}
             height={46}
             className="site-logo h-10 sm:h-11 md:h-12 w-auto object-contain shrink-0"
@@ -121,22 +121,17 @@ export function Navbar({
           {/* Neighborhoods Dropdown */}
           <div className="relative group">
             <Link
-              href="/neighborhood/brickell"
+              href="/neighborhood"
               className={`nav-dropdown flex items-center gap-1 ${isNeighborhood ? "nav-link-active" : ""}`}
               aria-haspopup="true"
             >
               Neighborhoods
               <span aria-hidden="true" className="text-[10px] ml-0.5">⌄</span>
             </Link>
-            <div className="nav-dropdown-menu" role="menu">
+            {/* Real links so search engines can reach every neighborhood page. */}
+            <div className="nav-dropdown-menu">
               {Object.entries(Ht).map(([slug, data]) => (
-                <Link
-                  key={slug}
-                  href={`/neighborhood/${slug}`}
-                  prefetch={false}
-                  className="nav-dropdown-item"
-                  role="menuitem"
-                >
+                <Link key={slug} href={`/neighborhood/${slug}`} className="nav-dropdown-item">
                   {data.name}
                 </Link>
               ))}

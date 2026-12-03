@@ -1,12 +1,17 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import NeighborhoodDetailPage from "./NeighborhoodDetailPage";
+import type { NeighborhoodGuide } from "@/src/data/neighborhood-guides";
 
-const NeighborhoodDetailPageClient = dynamic(
-  () => import("./NeighborhoodDetailPage"),
-  { ssr: true }
-);
-
-export default function NeighborhoodDetailWrapper({ slug, initialProjects }: { slug: string; initialProjects?: any[] }) {
-  return <NeighborhoodDetailPageClient slug={slug} initialProjects={initialProjects} />;
+// Server-rendered on purpose: the neighborhood copy and building links must be in the HTML.
+export default function NeighborhoodDetailWrapper({
+  slug,
+  initialProjects,
+  guide,
+}: {
+  slug: string;
+  initialProjects?: any[];
+  guide?: NeighborhoodGuide;
+}) {
+  return <NeighborhoodDetailPage slug={slug} initialProjects={initialProjects} guide={guide} />;
 }

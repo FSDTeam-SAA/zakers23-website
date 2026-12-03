@@ -248,7 +248,7 @@ export default function InquiryModal({
             </div>
             <p className="consultation-description" id="inquiry-modal-description">
               {requireForDetails
-                ? "Submit your inquiry to unlock property details, pricing and floor plans. Zachary will follow up with tailored options."
+                ? "Submit your inquiry to receive floor plans and current pricing. Zachary will follow up with tailored options."
                 : "Share a few details about what you’re looking for and Zachary will follow up with tailored options."}
             </p>
             {context && <p className="consultation-context">Regarding: {context}</p>}

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getIdxPropertiesWithMeta } from "@/src/lib/server/idx-properties";
+import { toPublicProject } from "@/src/lib/public-project";
 
 export const revalidate = 3600; // Hourly automatic revalidation
 
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
         revalidationInterval: "3600s (hourly)",
         totalCount: projects.length,
         refreshedAt: timestamp,
-        projects,
+        projects: projects.map(toPublicProject),
       },
       {
         headers: {

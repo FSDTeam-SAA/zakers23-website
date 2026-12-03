@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/src/components/JsonLd";
-import { neighborhoodList } from "@/src/lib/structured-data";
 import NeighborhoodDetailWrapper from "@/src/features/Neighborhood/components/NeighborhoodDetailWrapper";
 import { Ht, getNeighborhoodNames } from "@/src/data/neighborhoods";
+import { neighborhoodGuides } from "@/src/data/neighborhood-guides";
+import { propertyPath } from "@/src/lib/property-path";
+import { toPublicProject } from "@/src/lib/public-project";
+import { absoluteUrl, breadcrumbJsonLd, pageDescription } from "@/src/lib/seo";
 import { getPreconstructionProjects } from "@/src/lib/server/idx-properties";
 
 export const revalidate = 3600;
@@ -13,35 +16,59 @@ interface PageProps {
   }>;
 }
 
+export function generateStaticParams() {
+  return Object.keys(Ht).map((slug) => ({ slug }));
+}
+
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const data = Ht[slug];
-  if (!data) {
-    return {
-      title: "Neighborhood Not Found | Miami New Development",
-      description: "Explore Miami's best pre-construction condos and new developments.",
-    };
-  }
+  if (!data) notFound();
+  const description = pageDescription(data.seo.description);
   return {
     title: data.seo.title,
-    description: data.seo.description,
+    description,
     alternates: { canonical: `/neighborhood/${slug}` },
-    openGraph: { url: `/neighborhood/${slug}` },
+    openGraph: { title: data.seo.title, description, url: `/neighborhood/${slug}` },
   };
 }
 
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
-  const properties = getPreconstructionProjects();
-  const hood = Ht[slug];
-  if (!hood) notFound();
+  const data = Ht[slug];
+  if (!data) notFound();
+
   const names = getNeighborhoodNames(slug);
-  const slugs = properties.filter((p) => names.includes(p.neighborhood)).map((p) => p.slug);
+  const properties = getPreconstructionProjects()
+    .filter((project) => names.includes(project.neighborhood))
+    .map(toPublicProject);
 
   return (
     <>
-      {slugs.length > 0 && <JsonLd data={neighborhoodList(hood.headline, slugs)} />}
-      <NeighborhoodDetailWrapper slug={slug} initialProjects={properties} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            ...(properties.length
+              ? [{
+                  "@type": "ItemList",
+                  name: data.headline,
+                  itemListElement: properties.map((project, index) => ({
+                    "@type": "ListItem",
+                    position: index + 1,
+                    url: absoluteUrl(propertyPath(project.slug)),
+                  })),
+                }]
+              : []),
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Neighborhoods", path: "/neighborhood" },
+              { name: data.name },
+            ]),
+          ],
+        }}
+      />
+      <NeighborhoodDetailWrapper slug={slug} initialProjects={properties} guide={neighborhoodGuides[slug]} />
     </>
   );
 }

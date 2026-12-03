@@ -91,7 +91,7 @@ function formatBandValue(value: number) {
 
 function imageUrl(path: string) {
   if (!path || path.includes("api.cotality.com") || path.includes("cotality.com")) {
-    return "/images/anantara/anantara-miami-resort-residences-aerial.webp";
+    return "/images/anantara/aerial-helipad-day.webp";
   }
   return path.startsWith("http")
     ? path

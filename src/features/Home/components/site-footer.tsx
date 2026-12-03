@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
-import { Ht } from "@/src/data/neighborhoods";
-import { SOCIAL_LINKS } from "@/src/lib/social-links";
+import { activeSocialLinks, CLAIM_SOURCES, OFFICE_ADDRESS } from "@/src/lib/site-config";
 
 export function SiteFooter() {
+  const socialLinks = activeSocialLinks();
+
   return (
     <footer className="bg-[#23252d] px-5 pb-10 pt-12 md:px-8 lg:px-12 xl:px-[394px]">
       <div className="mx-auto max-w-[1125px] text-[#5f6575]">
@@ -11,7 +11,7 @@ export function SiteFooter() {
           <div>
             <Image
               src="/images/MCS_Stacked_DarkBackground.png"
-              alt="Miami New Development"
+              alt="The Miami Condo Source"
               width={162}
               height={36}
               className="mb-4 h-8 w-auto object-contain opacity-95"
@@ -45,6 +45,21 @@ export function SiteFooter() {
                 <span>💬</span>
                 WhatsApp: +1 305-343-5371
               </a>
+              {OFFICE_ADDRESS && (
+                <address className="not-italic">
+                  {OFFICE_ADDRESS.streetAddress}, {OFFICE_ADDRESS.addressLocality},{" "}
+                  {OFFICE_ADDRESS.addressRegion} {OFFICE_ADDRESS.postalCode}
+                </address>
+              )}
+              {socialLinks.length > 0 && (
+                <div className="flex flex-wrap gap-4 pt-2">
+                  {socialLinks.map((link) => (
+                    <a key={link.label} href={link.url} target="_blank" rel="me noopener" className="transition-colors duration-200 hover:text-[#d2b072]">
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -63,33 +78,6 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <nav
-          aria-label="Neighborhoods"
-          className="flex flex-wrap gap-x-5 gap-y-2 border-b border-[rgba(91,97,111,0.3)] py-6 text-[13px]"
-        >
-          {Object.entries(Ht).map(([slug, hood]) => (
-            <Link
-              key={slug}
-              href={`/neighborhood/${slug}`}
-              prefetch={false}
-              className="text-[#6e7485] transition-colors hover:text-[#d2b072]"
-            >
-              {hood.name}
-            </Link>
-          ))}
-          {SOCIAL_LINKS.map((social) => (
-            <a
-              key={social.href}
-              href={social.href}
-              target="_blank"
-              rel="me noopener"
-              className="text-[#d2b072] hover:underline"
-            >
-              {social.label}
-            </a>
-          ))}
-        </nav>
-
         <div className="grid grid-cols-1 gap-8 border-b border-[rgba(91,97,111,0.3)] py-6 text-[13px] leading-[1.72] text-[#4f5566] md:grid-cols-2 md:gap-12">
           <p className="m-0">
             This is not intended to solicit property already listed. Pricing, floorplans,
@@ -105,7 +93,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-4 pt-5 text-[13px] leading-[1.5] md:flex-row md:items-center md:justify-between">
           <Image
             src="/images/MCS_Stacked_DarkBackground.png"
-            alt="Miami New Development"
+            alt="The Miami Condo Source"
             width={135}
             height={30}
             className="h-6 w-auto object-contain opacity-75"

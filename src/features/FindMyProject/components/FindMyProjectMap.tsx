@@ -66,7 +66,7 @@ function formatStage(stage?: string): string {
 }
 
 function imageUrl(path: string) {
-  if (!path) return "/images/anantara/anantara-miami-resort-residences-aerial.webp";
+  if (!path) return "/images/anantara/aerial-helipad-day.webp";
   return path.startsWith("http")
     ? path
     : `https://frasermiami.s3.amazonaws.com/${path.replace(/^\//, "")}`;

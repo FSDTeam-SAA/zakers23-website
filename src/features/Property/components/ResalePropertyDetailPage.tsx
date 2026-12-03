@@ -14,9 +14,10 @@ import { toast } from "sonner";
 import { HoneypotField } from "@/src/components/HoneypotField";
 import MobileNavMenu from "@/src/components/MobileNavMenu";
 import { Navbar } from "@/src/components/Navbar";
-import { handleImageError, LUXURY_FALLBACK_IMAGE_URL, getSafeImageUrl } from "@/src/lib/image-utils";
-import { Breadcrumbs } from "./Breadcrumbs";
+import { Breadcrumbs } from "@/src/components/Breadcrumbs";
 import { propertyPath } from "@/src/lib/property-path";
+import type { Crumb } from "@/src/lib/seo";
+import { handleImageError, LUXURY_FALLBACK_IMAGE_URL, getSafeImageUrl } from "@/src/lib/image-utils";
 
 export interface ResaleProperty {
   id: number;
@@ -72,9 +73,11 @@ function formatCurrency(val: number | string | null | undefined): string {
 export default function ResalePropertyDetailPage({
   slug,
   initialProject,
+  breadcrumbs,
 }: {
   slug: string;
   initialProject?: ResaleProperty;
+  breadcrumbs?: Crumb[];
 }) {
   const router = useRouter();
   const { openInquiry } = useInquiry();
@@ -413,6 +416,8 @@ export default function ResalePropertyDetailPage({
 
       {/* Main Content & Resale Specifications */}
       <section className="max-w-[1140px] mx-auto px-6 pb-20">
+        {breadcrumbs && <Breadcrumbs items={breadcrumbs} className="mb-4" />}
+
         {/* Navigation & Breadcrumb (NO COMPARE DEVELOPMENT BUTTON) */}
         <div className="flex justify-between items-center mb-8 pb-4 border-b border-[#ddd8cd]">
           <button
@@ -431,7 +436,6 @@ export default function ResalePropertyDetailPage({
 
         {/* Resale Estate Headline Kicker & Title */}
         <div className="mb-10">
-          <Breadcrumbs name={property.name} neighborhood={property.neighborhood} />
           <span className="text-[12px] tracking-[0.3em] uppercase text-[#B38E36] font-semibold block mb-2">
             {property.neighborhood} &middot;{" "}
             {property.propertySubtypeLabel ||
@@ -442,9 +446,9 @@ export default function ResalePropertyDetailPage({
                   ? "Waterfront Condominium Residence"
                   : "Single-Family Waterfront Estate")}
           </span>
-          <h2 className="text-3xl md:text-5xl font-serif font-normal text-[#1c1f26] leading-[1.1] mb-2">
+          <h1 className="text-3xl md:text-5xl font-serif font-normal text-[#1c1f26] leading-[1.1] mb-2">
             {property.name}
-          </h2>
+          </h1>
           <p className="text-sm text-[#8f96ab] tracking-[0.05em] font-light">
             {addressDisplay} &middot; {property.neighborhood}, South Florida
           </p>
@@ -881,10 +885,10 @@ export default function ResalePropertyDetailPage({
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {relatedResaleHomes.map((item) => (
-                <div
+                <Link
                   key={item.slug}
-                  onClick={() => router.push(propertyPath(item.slug))}
-                  className="bg-white border border-[#e8e4db] rounded-[3px] overflow-hidden cursor-pointer hover:shadow-lg transition-all group"
+                  href={propertyPath(item.slug)}
+                  className="block bg-white border border-[#e8e4db] rounded-[3px] overflow-hidden cursor-pointer hover:shadow-lg transition-all group"
                 >
                   <div className="relative aspect-[1.3/1] bg-[#0c1523] overflow-hidden">
                     <img
@@ -922,7 +926,7 @@ export default function ResalePropertyDetailPage({
                       </div>
                     </div>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

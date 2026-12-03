@@ -1,16 +1,17 @@
+import { CLAIM_SOURCES } from "@/src/lib/site-config";
+import { propertyPath } from "@/src/lib/property-path";
 import Link from "next/link";
 import Image from "next/image";
 import type { Project } from "@/src/features/Home/FeaturedProject/types/featured-project.types";
 import { handleImageError, getSafeImageUrl, LUXURY_FALLBACK_IMAGE_URL } from "@/src/lib/image-utils";
-import { propertyPath } from "@/src/lib/property-path";
 type FeaturedProjectsSectionProps = { projects: Project[] };
 
 export function FeaturedProjectsSection({ projects }: FeaturedProjectsSectionProps) {
   return (
     <section
+      aria-labelledby="featured"
       className="bg-[var(--sand)] px-5 py-14 md:px-7 md:py-[82px]"
       id="featured-projects"
-      aria-labelledby="featured-heading"
     >
       <div className="mx-auto max-w-[1420px]">
         <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -19,7 +20,7 @@ export function FeaturedProjectsSection({ projects }: FeaturedProjectsSectionPro
               Curated Selection
             </span>
             <h2
-              id="featured-heading"
+              id="featured"
               className="m-0 text-[28px] font-normal tracking-[-0.015em] text-[var(--ink)] md:text-[34px]"
               style={{ fontFamily: "var(--font-serif), serif" }}
             >
@@ -79,6 +80,9 @@ export function FeaturedProjectsSection({ projects }: FeaturedProjectsSectionPro
             </article>
           ))}
         </div>
+        {CLAIM_SOURCES.projectSalesVolume && (
+          <p className="m-0 mt-4 text-[12px] text-[#7f7a70]">{CLAIM_SOURCES.projectSalesVolume}</p>
+        )}
       </div>
     </section>
   );

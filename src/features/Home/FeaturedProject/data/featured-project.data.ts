@@ -16,7 +16,7 @@ export const featuredProjects: Project[] = [
     name: "Raffles Residences Coconut Grove",
     price: "From $4.5M",
     status: "SALES LAUNCHING · 35 PRIVATE RESIDENCES",
-    image: "/images/raffles/bayshore.webp",
+    image: "/images/raffles/raffles-residences-coconut-grove-bayshore.webp",
     cta: "View project",
     slug: "raffles-residences-coconut-grove",
     listingOffice: "Mast Capital & BH Group"
@@ -36,7 +36,7 @@ export const featuredProjects: Project[] = [
     name: "Anantara Miami Resort & Residences",
     price: "From $1.8M",
     status: "FIRST IN NORTH AMERICA · PRE-LAUNCH RESERVATIONS",
-    image: "/images/anantara/anantara-miami-resort-residences-exterior.webp",
+    image: "/images/anantara/hero-day.webp",
     cta: "View project",
     slug: "anantara-miami-resort-residences",
     listingOffice: "ONE Sotheby's International Realty"
@@ -46,7 +46,7 @@ export const featuredProjects: Project[] = [
     name: "Bugatti Residences Miami",
     price: "Pricing TBD · Pre-Launch",
     status: "BUGATTI'S FIRST U.S. TOWER · 60 STORIES",
-    image: "/images/bugatti/bugatti-residences-miami-dusk.webp",
+    image: "/images/bugatti/dusk-unbranded.webp",
     cta: "View project",
     slug: "bugatti-residences-miami",
     listingOffice: "ONE Sotheby's International Realty"
@@ -65,7 +65,7 @@ export const featuredProjects: Project[] = [
     neighborhood: "Brickell Key",
     name: "Mandarin Oriental Residences",
     price: "From $4M",
-    status: "BROKE GROUND OCT 2026 · $1.7B+ IN SALES PER SWIRE",
+    status: "BROKE GROUND OCT 2026 · $1.7B+ IN SALES",
     image: "/images/featured/mandarin-oriental.webp",
     cta: "View project",
     slug: "mandarin-oriental-residences",

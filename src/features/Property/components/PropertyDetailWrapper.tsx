@@ -5,6 +5,9 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import PropertyDetailSkeleton from "./PropertyDetailSkeleton";
 import InquiryModal from "@/src/features/inquiry/components/inquiry-modal";
 import { useInquiry } from "@/src/features/inquiry/components/inquiry-provider";
+import { GATE_FULL_PROPERTY_PAGE } from "@/src/lib/site-config";
+import type { BuildingGuide } from "@/src/data/building-guides";
+import type { Crumb } from "@/src/lib/seo";
 
 const PropertyDetailPageClient = dynamic(
   () => import("./PropertyDetailPage"),
@@ -28,12 +31,18 @@ export default function PropertyDetailWrapper({
   expiresAt,
   hasAccess = false,
   initialProject,
+  breadcrumbs,
+  guide,
+  related,
 }: {
   slug: string;
   name: string;
   expiresAt?: number | null;
   hasAccess?: boolean;
   initialProject?: any;
+  breadcrumbs?: Crumb[];
+  guide?: BuildingGuide;
+  related?: any[];
 }) {
   const { isSubmitted } = useInquiry();
   const [unlocked, setUnlocked] = useState(hasAccess);
@@ -82,7 +91,7 @@ export default function PropertyDetailWrapper({
 
   useEffect(() => {
     // Only track returning visitors who have an active inquiry access session.
-    if (!unlocked || !hasAccess || !sessionDeadline || Date.now() >= sessionDeadline) {
+    if ((GATE_FULL_PROPERTY_PAGE && !unlocked) || !hasAccess || !sessionDeadline || Date.now() >= sessionDeadline) {
       return;
     }
 
@@ -119,20 +128,30 @@ export default function PropertyDetailWrapper({
   );
 
   const pageContent = isResale ? (
-    <ResalePropertyDetailPageClient slug={slug} initialProject={initialProject} />
+    <ResalePropertyDetailPageClient slug={slug} initialProject={initialProject} breadcrumbs={breadcrumbs} />
   ) : (
-    <PropertyDetailPageClient slug={slug} initialProject={initialProject} />
+    <PropertyDetailPageClient
+      slug={slug}
+      initialProject={initialProject}
+      breadcrumbs={breadcrumbs}
+      guide={guide}
+      related={related}
+      hasAccess={hasAccess}
+    />
   );
 
+  // By default the page is open to readers and search engines; only floor plans need an inquiry.
+  const gated = GATE_FULL_PROPERTY_PAGE && !unlocked;
+
   return (
-    <div className={`property-details-wrapper ${!unlocked ? "is-gated" : ""}`}>
+    <div className={`property-details-wrapper ${gated ? "is-gated" : ""}`}>
       {/* Real property details rendered behind the modal; blurred until unlocked */}
-      <div className={`property-details-inner ${!unlocked ? "property-details-blurred" : ""}`}>
+      <div className={`property-details-inner ${gated ? "property-details-blurred" : ""}`}>
         {pageContent}
       </div>
 
       {/* When gated and modal is closed, show luxury floating card over the blurred property view */}
-      {!unlocked && !modalOpen && (
+      {gated && !modalOpen && (
         <div className="property-gate-lock-overlay" aria-modal="true" role="dialog">
           <div className="property-gate-lock-card">
             <span className="property-gate-kicker">Exclusive Developer Access</span>
@@ -152,7 +171,7 @@ export default function PropertyDetailWrapper({
       )}
 
       {/* Inquiry modal pops up over blurred property details */}
-      {!unlocked && (
+      {gated && (
         <InquiryModal
           isOpen={modalOpen}
           context={projectName}

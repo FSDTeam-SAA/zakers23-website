@@ -9,36 +9,30 @@ import { GoogleTag } from "@/src/components/GoogleTag";
 import { InquiryProvider } from "@/src/features/inquiry/components/inquiry-provider";
 import { Toaster } from "sonner";
 import { isPreviewDeployment, SITE_URL } from "@/src/lib/site-url";
-import { JsonLd } from "@/src/components/JsonLd";
-import { siteGraph } from "@/src/lib/structured-data";
+import { SITE_NAME } from "@/src/lib/site-config";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   referrer: "strict-origin-when-cross-origin",
-  title: {
-    default: "Miami Pre-Construction Condos & New Developments | The Miami Condo Source",
-    template: "%s | Zachary Akers",
-  },
+  title: "Miami Pre-Construction Condos & New Developments | The Miami Condo Source",
   description:
     "Curated Miami pre-construction and branded residences, from Brickell to Bal Harbour. Pricing, deposit schedules and floor plans from Zachary Akers, ONE Sotheby's.",
-  // Search Console / Bing ownership tags: set these in the hosting environment.
-  verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
-      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
-      : undefined,
+  alternates: {
+    canonical: "/",
   },
   openGraph: {
     title: "Miami Pre-Construction Condos & New Developments | The Miami Condo Source",
-    description: "Curated Miami pre-construction and branded residences, from Brickell to Bal Harbour. Pricing, deposit schedules and floor plans from Zachary Akers, ONE Sotheby's.",
-    siteName: "The Miami Condo Source",
+    description:
+      "Curated Miami pre-construction and branded residences, from Brickell to Bal Harbour. Pricing, deposit schedules and floor plans.",
+    url: "/",
+    siteName: SITE_NAME,
     locale: "en_US",
     type: "website",
     images: [
       {
-        url: "/images/anantara/anantara-miami-resort-residences-aerial.webp",
+        url: "/images/anantara/aerial-helipad-day.webp",
         width: 1200,
         height: 630,
         alt: "Miami Luxury Real Estate & New Developments",
@@ -47,9 +41,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Miami Pre-Construction Condos & New Developments | The Miami Condo Source",
-    description: "Curated Miami pre-construction and branded residences, from Brickell to Bal Harbour. Pricing, deposit schedules and floor plans from Zachary Akers, ONE Sotheby's.",
-    images: ["/images/anantara/anantara-miami-resort-residences-aerial.webp"],
+    title: "Miami Pre-Construction Condos | The Miami Condo Source",
+    description: "Curated Miami pre-construction and branded residences, from Brickell to Bal Harbour.",
+    images: ["/images/anantara/aerial-helipad-day.webp"],
   },
   robots: isPreviewDeployment ? { index: false, follow: false } : undefined,
   icons: {
@@ -97,7 +91,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           closeButton
           theme="light"
         />
-        <JsonLd data={siteGraph()} />
       </body>
     </html>
   );

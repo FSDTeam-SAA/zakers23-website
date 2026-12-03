@@ -11,7 +11,7 @@ export const heroSlides: HeroSlide[] = [
     position: "center 42%"
   },
   {
-    image: "/images/raffles/bayshore.webp",
+    image: "/images/raffles/raffles-residences-coconut-grove-bayshore.webp",
     eyebrow: "Coconut Grove · Sales Launching",
     title: "Raffles Residences Coconut Grove",
     supporting: "Thirty-five private homes on Biscayne Bay — Raffles' first standalone residential address.",
@@ -29,16 +29,16 @@ export const heroSlides: HeroSlide[] = [
     position: "center center"
   },
   {
-    image: "/images/anantara/anantara-miami-resort-residences-aerial.webp",
+    image: "/images/anantara/aerial-helipad-day.webp",
     eyebrow: "Edgewater",
     title: "Anantara Miami Resort & Residences",
-    supporting: "North America's first Anantara: branded waterfront living with hotel-caliber service.",
-    credit: "FIRST IN NORTH AMERICA · FROM $1.8M",
+    supporting: "The first Anantara in North America: branded waterfront living with hotel-caliber service.",
+    credit: "FIRST ANANTARA IN NORTH AMERICA · FROM $1.8M",
     slug: "anantara-miami-resort-residences",
     position: "center 40%"
   },
   {
-    image: "/images/bugatti/bugatti-residences-miami-evening.webp",
+    image: "/images/bugatti/bugatti-residences-miami-tower-evening.webp",
     eyebrow: "Brickell",
     title: "Bugatti Residences Miami",
     supporting: "The French marque's first U.S. residential tower on the Miami River.",
@@ -65,7 +65,7 @@ export const heroSlides: HeroSlide[] = [
     position: "center center"
   },
   {
-    image: "/images/fouquets/miami-design-residences-fouquets.webp",
+    image: "/images/fouquets/miami-design-residences-fouquets-exterior.webp",
     eyebrow: "Design District",
     title: "Miami Design Residences by Fouquet's",
     supporting: "Chipperfield architecture. Fouquet's hospitality. The Design District's first luxury address.",
@@ -74,7 +74,7 @@ export const heroSlides: HeroSlide[] = [
     position: "center center"
   },
   {
-    image: "/images/faena/faena-residences-miami-river-towers.webp",
+    image: "/images/faena/faena-residences-miami-towers.webp",
     eyebrow: "Brickell / Miami River",
     title: "Faena Residences Miami",
     supporting: "Two 68-story towers by Rafael Viñoly connected by the 45,000 SF Faena Rose sky bridge.",

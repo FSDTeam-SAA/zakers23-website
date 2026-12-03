@@ -8,7 +8,6 @@ yarn-debug.log*
 yarn-error.log*
 
 # env files (secrets)
+.env*.local
 .env
-.env.*
-!.env.example
-!.env.secret
+.env.example
