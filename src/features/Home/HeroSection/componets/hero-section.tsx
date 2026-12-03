@@ -31,6 +31,7 @@ export function HeroSection({ slides }: HeroSectionProps) {
       onTouchEnd={handleTouchEnd}
     >
       <div className="hero-sticky-frame">
+        {/* One H1 describes the whole site; the slides below feature individual buildings. */}
         <h1 className="hero-site-title">Miami New Development &amp; Pre-Construction Condos</h1>
         {slides.map((slide, index) => (
           <div
@@ -73,9 +74,9 @@ export function HeroSection({ slides }: HeroSectionProps) {
 
         {/* Slide Counter for Mobile */}
         <div className="hero-mobile-counter" aria-hidden="true">
-          <span>0{activeSlide + 1}</span>
+          <span>{String(activeSlide + 1).padStart(2, "0")}</span>
           <span className="hero-mobile-counter-divider">/</span>
-          <span>0{slides.length}</span>
+          <span>{String(slides.length).padStart(2, "0")}</span>
         </div>
 
         <div className="hero-nav-cluster" aria-label="Hero navigation">

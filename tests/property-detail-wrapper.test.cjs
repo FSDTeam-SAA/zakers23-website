@@ -13,7 +13,10 @@ test('PropertyDetailWrapper source code does not invoke router.refresh on 401 or
 test('Property page Page() does not generate dynamic Date.now() for anonymous expiresAt', () => {
   const pageContent = fs.readFileSync('src/app/property/[slug]/page.tsx', 'utf8');
   assert.equal(pageContent.includes('Date.now()'), false, 'page.tsx must not pass dynamic Date.now() timestamp to avoid reload loop');
-  assert.ok(pageContent.includes('hasAccess={Boolean(access)}'), 'page.tsx must pass hasAccess boolean');
+  assert.ok(pageContent.includes('<PropertyRoute'), 'page.tsx must render the shared property route');
+  const routeContent = fs.readFileSync('src/features/Property/server/PropertyRoute.tsx', 'utf8');
+  assert.equal(routeContent.includes('Date.now()'), false, 'PropertyRoute must not pass dynamic Date.now() timestamp');
+  assert.ok(routeContent.includes('hasAccess={Boolean(access)}'), 'PropertyRoute must pass hasAccess boolean');
 });
 
 test('MLS feed photo URLs (api.cotality.com) are not blocked or replaced with no-image placeholder', () => {

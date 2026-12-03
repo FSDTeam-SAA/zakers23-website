@@ -46,9 +46,6 @@ export type IdxProject = {
   landscapeArchitect?: string;
   salesTeam?: string;
   depositStructure?: any;
-  faq?: Array<{ question: string; answer: string }>;
-  guideSections?: any[];
-  advisorTake?: string;
   floorPlans?: any[];
   amenities?: any[];
   amenitiesDescription?: string;
@@ -57,6 +54,10 @@ export type IdxProject = {
   videoTourId?: string;
   floorPlanPdf?: string;
   factSheetURL?: string;
+  faq?: Array<{ question: string; answer: string }>;
+  residenceContent?: string;
+  avgPsf?: string;
+  seo?: { title?: string; description?: string };
   keyMetrics?: any[];
   constructionImgs?: string[];
   constructionNote?: string;
@@ -637,9 +638,6 @@ function normalize(record: Record<string, unknown>, index: number): IdxProject |
     landscapeArchitect: text(record.landscapeArchitect),
     salesTeam: text(record.salesTeam),
     depositStructure: record.depositStructure,
-    faq: Array.isArray(record.faq) ? record.faq : undefined,
-    guideSections: Array.isArray(record.guideSections) ? record.guideSections : undefined,
-    advisorTake: text(record.advisorTake) || undefined,
     floorPlans: Array.isArray(record.floorPlans) ? record.floorPlans : undefined,
     amenities: Array.isArray(record.amenities) ? record.amenities : undefined,
     amenitiesDescription: text(record.amenitiesDescription),
@@ -648,6 +646,10 @@ function normalize(record: Record<string, unknown>, index: number): IdxProject |
     videoTourId: text(record.videoTourId),
     floorPlanPdf: text(record.floorPlanPdf),
     factSheetURL: text(record.factSheetURL),
+    faq: Array.isArray(record.faq) ? (record.faq as IdxProject["faq"]) : undefined,
+    residenceContent: text(record.residenceContent) || undefined,
+    avgPsf: text(record.avgPsf) || undefined,
+    seo: record.seo as IdxProject["seo"],
     keyMetrics: Array.isArray(record.keyMetrics) ? record.keyMetrics : undefined,
     constructionImgs: Array.isArray(record.constructionImgs) ? record.constructionImgs : undefined,
     constructionNote: text(record.constructionNote),
@@ -855,6 +857,8 @@ async function enrichProjectGallery(project: IdxProject): Promise<IdxProject> {
 
 export async function getIdxPropertyBySlug(slug: string): Promise<IdxProject | null> {
   const normalizedSlug = slug.toLowerCase().trim();
+  // Slugs are used to build a file path, so reject anything that is not a plain slug.
+  if (!/^[a-z0-9-]+$/.test(normalizedSlug)) return null;
 
   // 0. Check individual rich project detail JSON on disk
   try {
@@ -913,12 +917,6 @@ export async function getIdxPropertyBySlug(slug: string): Promise<IdxProject | n
   } catch (e) {
     console.error("Live IDX lookup failed:", e);
   }
-
-  // 5. Fuzzy match on title/name
-  const searchName = normalizedSlug.replace(/-/g, " ");
-  const byName = preconstructionList.find((p) => p.name.toLowerCase().includes(searchName) || searchName.includes(p.name.toLowerCase()))
-    || mlsList.find((p) => p.name.toLowerCase().includes(searchName) || searchName.includes(p.name.toLowerCase()));
-  if (byName) return enrichProjectGallery(byName);
 
   return null;
 }

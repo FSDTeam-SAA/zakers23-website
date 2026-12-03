@@ -16,11 +16,13 @@ import { TurnstileWidget } from "@/src/components/TurnstileWidget";
 import MobileNavMenu from "@/src/components/MobileNavMenu";
 import { Navbar } from "@/src/components/Navbar";
 import PropertyDetailSkeleton from "./PropertyDetailSkeleton";
-import { Breadcrumbs } from "./Breadcrumbs";
-import { FloorPlanDownload } from "./FloorPlanDownload";
-import { PropertyGuide, type GuideSection } from "./PropertyGuide";
-import { propertyPath } from "@/src/lib/property-path";
 import ResalePropertyDetailPage from "./ResalePropertyDetailPage";
+import { Breadcrumbs } from "@/src/components/Breadcrumbs";
+import { BuildingGuideSections, PropertyFaq } from "./BuildingGuideSections";
+import { FloorPlanDownload } from "./FloorPlanDownload";
+import { propertyPath } from "@/src/lib/property-path";
+import type { BuildingGuide } from "@/src/data/building-guides";
+import type { Crumb } from "@/src/lib/seo";
 import { handleImageError, FALLBACK_IMAGE_URL, LUXURY_FALLBACK_IMAGE_URL, getSafeImageUrl } from "@/src/lib/image-utils";
 
 interface MapProject {
@@ -66,10 +68,9 @@ interface MapProject {
   featureVideo?: any;
   featureVideoPlacement?: string;
   videoTourId?: string;
-  floorPlanPdf?: string;
+  hasFloorPlanPdf?: boolean;
   faq?: Array<{ question: string; answer: string }>;
-  guideSections?: GuideSection[];
-  advisorTake?: string;
+  residenceContent?: string;
   factSheetURL?: string;
   keyMetrics?: any[];
   tagline?: string;
@@ -175,11 +176,25 @@ function formatPlanBedsBaths(plan: any): React.ReactNode {
   return [bedLabel, bathLabel].filter(Boolean).join(" · ");
 }
 
-export default function PropertyDetailPage({ slug, initialProject }: { slug: string; initialProject?: MapProject }) {
+export default function PropertyDetailPage({
+  slug,
+  initialProject,
+  breadcrumbs,
+  guide,
+  related,
+  hasAccess = false,
+}: {
+  slug: string;
+  initialProject?: MapProject;
+  breadcrumbs?: Crumb[];
+  guide?: BuildingGuide;
+  related?: MapProject[];
+  hasAccess?: boolean;
+}) {
   const router = useRouter();
   const { openInquiry } = useInquiry();
   const [projects, setProjects] = useState<MapProject[]>(
-    initialProject ? [initialProject] : []
+    initialProject ? [initialProject, ...(related ?? [])] : []
   );
   const [projectsLoading, setProjectsLoading] = useState(false);
   const [isMatcherOpen, setIsMatcherOpen] = useState(false);
@@ -768,6 +783,8 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
 
       {/* Main content metadata & Spec layout */}
       <section className="max-w-[1140px] mx-auto px-6 pb-20">
+        {breadcrumbs && <Breadcrumbs items={breadcrumbs} className="mb-4" />}
+
         {/* Back Button & Compare trigger */}
         <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
           <button
@@ -788,8 +805,6 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
           </button>
         </div>
 
-        <Breadcrumbs name={project.name} neighborhood={project.neighborhood} />
-
         {/* Kicker & Title */}
         <span className="text-[12px] tracking-[0.3em] uppercase text-[#B38E36] font-semibold block mb-2">
           {project.neighborhood} &middot; {stageConfig.label || "Pre-Construction"}
@@ -798,7 +813,7 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
           {project.name}
         </h1>
         <p className="text-sm text-[#8f96ab] tracking-[0.05em] font-light mb-8">
-          {projectAddress}
+          {project.address || projectAddress}
         </p>
 
         {/* Feature Video Section */}
@@ -916,7 +931,7 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
 
         {/* Residences & Floor Plans Table */}
         {project.floorPlans && project.floorPlans.length > 0 && (
-          <div className="mb-14">
+          <div className="mb-14" id="floor-plans">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
               <div>
                 <span className="text-[12px] uppercase tracking-[0.3em] text-[#B38E36] font-semibold block mb-1">
@@ -930,9 +945,12 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
                 </p>
               </div>
 
-              {project.floorPlanPdf && (
-                <FloorPlanDownload href={project.floorPlanPdf} projectName={project.name} />
-              )}
+              <FloorPlanDownload
+                slug={project.slug}
+                projectName={project.name}
+                hasPdf={Boolean(project.hasFloorPlanPdf)}
+                hasAccess={hasAccess}
+              />
             </div>
 
             <div className="border-b border-[#ddd8cd] mb-6" />
@@ -1154,9 +1172,6 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
             </div>
           </div>
         )}
-
-        {/* Quick facts, building notes and buyer questions */}
-        {isPreconstruction && <PropertyGuide project={project} />}
 
         {/* Real MLS Specs Grid */}
         <div className="mb-14">
@@ -1390,6 +1405,15 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
         </div>
       </section>
 
+      {project.residenceContent && (
+        <section className="border-b border-[#ddd8cd] bg-white py-16">
+          <div
+            className="mx-auto max-w-[800px] px-6 text-[16px] font-light leading-[1.8] text-[#535862]"
+            dangerouslySetInnerHTML={{ __html: project.residenceContent }}
+          />
+        </section>
+      )}
+
       {/* 5. LANDSCAPE FULL-WIDTH BANNER 1 */}
       <section className="relative h-[300px] md:h-[450px] bg-[#0c1523] w-full">
         <Image
@@ -1476,6 +1500,11 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
           <div className="property-map-wrap relative h-[420px] rounded-[3px] border border-[#ddd8cd] overflow-hidden" ref={mapContainerRef} />
         </div>
       </section>
+
+      {guide && <BuildingGuideSections name={project.name} guide={guide} />}
+      {guide?.faq.length || project.faq?.length ? (
+        <PropertyFaq name={project.name} faq={guide?.faq ?? project.faq ?? []} />
+      ) : null}
 
       {/* 13. BROKER ADVISOR PROFILE */}
       <section className="property-broker py-20 bg-[#FAF8F3] border-b border-[#ddd8cd] text-[#1c1f26]">
@@ -1668,9 +1697,9 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
                 .join(" · ");
 
               return (
-                <div
+                <Link
                   key={proj.slug}
-                  onClick={() => router.push(propertyPath(proj.slug))}
+                  href={propertyPath(proj.slug)}
                   className="neighborhood-property-card bg-white cursor-pointer"
                 >
                   <div className="npc-image-wrap relative aspect-[1.3/1]">
@@ -1709,7 +1738,7 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
                       </div>
                     </div>
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>

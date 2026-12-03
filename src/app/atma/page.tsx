@@ -1,13 +1,18 @@
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { PropertyView } from "@/src/features/Property/components/PropertyView";
+import { PropertyRoute } from "@/src/features/Property/server/PropertyRoute";
+import { propertyMetadata } from "@/src/features/Property/server/property-metadata";
 import { getIdxPropertyBySlug } from "@/src/lib/server/idx-properties";
-import { readInquiryAccess, INQUIRY_ACCESS_COOKIE } from "@/src/lib/server/inquiry-access";
+
+const slug = "atma-miami-by-aman";
+
+export async function generateMetadata() {
+  const project = await getIdxPropertyBySlug(slug);
+  if (!project) notFound();
+  return propertyMetadata(project);
+}
 
 export default async function AtmaPage() {
-  const project = await getIdxPropertyBySlug("atma-miami-by-aman");
+  const project = await getIdxPropertyBySlug(slug);
   if (!project) notFound();
-  const cookieStore = await cookies();
-  const access = readInquiryAccess(cookieStore.get(INQUIRY_ACCESS_COOKIE)?.value);
-  return <PropertyView slug="atma-miami-by-aman" project={project} hasAccess={Boolean(access)} expiresAt={access?.expiresAt} />;
+  return <PropertyRoute project={project} />;
 }

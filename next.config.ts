@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "path";
+import imageRenames from "./src/data/image-renames.json";
 
 const nextConfig: NextConfig = {
   images: {
@@ -33,7 +34,14 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingRoot: path.join(__dirname),
   async redirects() {
+    // Images renamed to descriptive file names; keep old addresses working.
+    const renamedImages = Object.entries(imageRenames).map(([from, to]) => ({
+      source: `/images/${from}`,
+      destination: `/images/${to}`,
+      permanent: true,
+    }));
     return [
+      ...renamedImages,
       {
         source: "/property/atma-miami-by-aman",
         destination: "/atma",

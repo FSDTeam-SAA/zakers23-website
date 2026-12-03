@@ -1,3 +1,5 @@
+import { guideArticles } from "./insights-guides";
+
 export type InsightCategory =
   | "All"
   | "Market Intelligence"
@@ -8,6 +10,8 @@ export type InsightCategory =
 
 export type InsightArticle = {
   slug: string;
+  /** Search-result title, at most 60 characters. */
+  metaTitle?: string;
   category: Exclude<InsightCategory, "All">;
   title: string;
   excerpt: string;
@@ -27,8 +31,10 @@ export const insightCategories: InsightCategory[] = [
 ];
 
 export const insightArticles: InsightArticle[] = [
+  ...guideArticles,
   {
     slug: "vertical-mega-compounds-miami-preconstruction",
+    metaTitle: "Vertical Mega-Compounds in Miami Pre-Construction",
     category: "Market Intelligence",
     title: "The Vertical Mega-Compound: Why Miami's Elite Are Buying the Entire Floor",
     excerpt:
@@ -61,6 +67,7 @@ export const insightArticles: InsightArticle[] = [
   },
   {
     slug: "miami-preconstruction-pricing-reset",
+    metaTitle: "Miami Pre-Construction Pricing Reset in 2026",
     category: "Market Intelligence",
     title: "Where Miami Pre-Construction Pricing Is Resetting in 2026",
     excerpt:
@@ -80,6 +87,7 @@ export const insightArticles: InsightArticle[] = [
   },
   {
     slug: "brickell-brand-premium",
+    metaTitle: "Why Brickell Commands a Branded Residence Premium",
     category: "Neighborhood Intelligence",
     title: "Why Brickell Keeps Commanding a Brand Premium",
     excerpt:
@@ -99,6 +107,7 @@ export const insightArticles: InsightArticle[] = [
   },
   {
     slug: "buyer-guide-offmarket-waterfront",
+    metaTitle: "Off-Market Waterfront Search in Miami: A Guide",
     category: "Buyer's Guide",
     title: "How to Approach an Off-Market Waterfront Search in Miami",
     excerpt:
@@ -118,6 +127,7 @@ export const insightArticles: InsightArticle[] = [
   },
   {
     slug: "midyear-market-update",
+    metaTitle: "Miami Mid-Year Market Update: Launches and Pricing",
     category: "Market Update",
     title: "Mid-Year Update: Deliveries, Launches, and Pricing Pressure",
     excerpt:
@@ -137,6 +147,7 @@ export const insightArticles: InsightArticle[] = [
   },
   {
     slug: "coconut-grove-boutique-supply",
+    metaTitle: "Coconut Grove's Boutique Condo Supply",
     category: "Neighborhood Intelligence",
     title: "Coconut Grove's Boutique Supply Problem Is Exactly the Appeal",
     excerpt:
@@ -156,6 +167,7 @@ export const insightArticles: InsightArticle[] = [
   },
   {
     slug: "lifestyle-editorial-skyline-living",
+    metaTitle: "What Buyers Pay For in Miami Skyline Residences",
     category: "Lifestyle Editorial",
     title: "What Buyers Are Really Paying For in Skyline Residences",
     excerpt:

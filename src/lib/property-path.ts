@@ -1,10 +1,11 @@
-/** Some buildings have a short landing-page URL. Link to it directly so no request goes through a redirect. */
-const SHORT_PATHS: Record<string, string> = {
+/** Buildings that have their own short landing-page URL instead of /property/<slug>. */
+const LANDING_PATHS: Record<string, string> = {
   "atma-miami-by-aman": "/atma",
   "faena-residences-miami": "/faena",
   "619-brickell-nobu-residences": "/619-brickell",
 };
 
+/** The canonical, non-redirecting path for a property. Use it for every internal link. */
 export function propertyPath(slug: string): string {
-  return SHORT_PATHS[slug] ?? `/property/${slug}`;
+  return LANDING_PATHS[slug] ?? `/property/${slug}`;
 }

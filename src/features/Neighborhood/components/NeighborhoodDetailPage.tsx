@@ -3,9 +3,8 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { propertyPath } from "@/src/lib/property-path";
 import { useRouter } from "next/navigation";
-import mapboxgl from "mapbox-gl";
+import type { Map as MapboxMap } from "mapbox-gl";
 import { Ht, getNeighborhoodNames, getNeighborhoodSlug } from "@/src/data/neighborhoods";
 import FindMyProjectModal from "@/src/features/FindMyProject/components/FindMyProjectModal";
 import { SiteFooter } from "@/src/features/Home/components/site-footer";
@@ -16,6 +15,9 @@ import { toast } from "sonner";
 import { HoneypotField } from "@/src/components/HoneypotField";
 import MobileNavMenu from "@/src/components/MobileNavMenu";
 import { Navbar } from "@/src/components/Navbar";
+import { Breadcrumbs } from "@/src/components/Breadcrumbs";
+import { propertyPath } from "@/src/lib/property-path";
+import type { NeighborhoodGuide } from "@/src/data/neighborhood-guides";
 
 // Type definitions
 interface MapProject {
@@ -127,7 +129,15 @@ function getImageUrl(path: string | null | undefined): string {
   return getSafeImageUrl(path, "https://frasermiami.s3.amazonaws.com/perigon/pool2.webp");
 }
 
-export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug: string; initialProjects?: MapProject[] }) {
+export default function NeighborhoodDetailPage({
+  slug,
+  initialProjects,
+  guide,
+}: {
+  slug: string;
+  initialProjects?: MapProject[];
+  guide?: NeighborhoodGuide;
+}) {
   const router = useRouter();
   const { openInquiry } = useInquiry();
   const [isMatcherOpen, setIsMatcherOpen] = useState(false);
@@ -158,7 +168,7 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const mapRef = useRef<MapboxMap | null>(null);
 
   // Retrieve neighborhood metadata
   const hood = Ht[slug];
@@ -171,6 +181,19 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
 
   // Compute stats
   const stats = useMemo(() => calculateStats(allHoodProjects), [allHoodProjects]);
+
+  // One sentence of live price context generated from the catalog.
+  const priceSummary = useMemo(() => {
+    const starts = allHoodProjects.map((p) => p.minPrice).filter((v): v is number => v != null && v > 0);
+    if (starts.length === 0) return "";
+    const unpriced = allHoodProjects.length - starts.length;
+    const low = formatPriceNum(Math.min(...starts));
+    const high = formatPriceNum(Math.max(...starts));
+    const range = low === high ? `start at ${low}` : `run from ${low} to ${high}`;
+    const noun = starts.length === 1 ? "building" : "buildings";
+    const rest = unpriced > 0 ? ` Pricing for ${unpriced} more is not yet published.` : "";
+    return `In our current catalog, starting prices across ${starts.length} ${noun} in ${hood?.name} ${range}.${rest}`;
+  }, [allHoodProjects, hood]);
 
   // Compute list of available stages in this neighborhood
   const availableStages = useMemo(() => {
@@ -241,116 +264,123 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
       return;
     }
 
-    mapboxgl.accessToken = token;
+    let cancelled = false;
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
 
-    if (mapRef.current) {
-      mapRef.current.remove();
-      mapRef.current = null;
-    }
+    void import("mapbox-gl").then(({ default: mapboxgl }) => {
+      if (cancelled || !mapContainerRef.current) return;
+      mapboxgl.accessToken = token;
 
-    // Determine center
-    let center: [number, number] = [-80.19179, 25.761681]; // Brickell fallback
-    if (slug === "south-of-fifth") center = [-80.134, 25.767];
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
 
-    const validCoordProjects = allHoodProjects.filter(
-      (p) => typeof p.lat === "number" && typeof p.lng === "number" && !isNaN(p.lat) && !isNaN(p.lng) && p.lat !== 0
-    );
+      // Determine center
+      let center: [number, number] = [-80.19179, 25.761681]; // Brickell fallback
+      if (slug === "south-of-fifth") center = [-80.134, 25.767];
 
-    if (validCoordProjects.length > 0) {
-      const lats = validCoordProjects.map((p) => p.lat);
-      const lngs = validCoordProjects.map((p) => p.lng);
-      center = [
-        lngs.reduce((a, b) => a + b, 0) / lngs.length,
-        lats.reduce((a, b) => a + b, 0) / lats.length,
-      ];
-    }
+      const validCoordProjects = allHoodProjects.filter(
+        (p) => typeof p.lat === "number" && typeof p.lng === "number" && !isNaN(p.lat) && !isNaN(p.lng) && p.lat !== 0
+      );
 
-    const map = new mapboxgl.Map({
-      container: mapContainerRef.current,
-      style: "mapbox://styles/mapbox/dark-v11",
-      center: center,
-      zoom: 13,
-      scrollZoom: false,
-      attributionControl: true,
-    });
+      if (validCoordProjects.length > 0) {
+        const lats = validCoordProjects.map((p) => p.lat);
+        const lngs = validCoordProjects.map((p) => p.lng);
+        center = [
+          lngs.reduce((a, b) => a + b, 0) / lngs.length,
+          lats.reduce((a, b) => a + b, 0) / lats.length,
+        ];
+      }
 
-    mapRef.current = map;
-    map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
-
-    map.on("load", () => {
-      map.resize();
-
-      const prices = validCoordProjects
-        .map((p) => p.maxPrice ?? p.minPrice)
-        .filter((v): v is number => v != null && v > 0);
-      const minP = prices.length ? Math.min(...prices) : null;
-      const maxP = prices.length ? Math.max(...prices) : null;
-
-      const bounds = new mapboxgl.LngLatBounds();
-
-      validCoordProjects.forEach((proj) => {
-        const priceVal = proj.maxPrice ?? proj.minPrice;
-        let diameter = 18;
-        if (priceVal && minP && maxP && minP !== maxP) {
-          diameter = 12 + Math.min(1, Math.max(0, (priceVal - minP) / (maxP - minP))) * 16;
-        }
-
-        const isTrophy = priceVal != null && maxP != null && priceVal >= maxP * 0.85;
-
-        const markerEl = document.createElement("div");
-        markerEl.className = "cursor-pointer group relative";
-        markerEl.style.width = `${diameter}px`;
-        markerEl.style.height = `${diameter}px`;
-        markerEl.style.borderRadius = "50%";
-        markerEl.style.backgroundColor = isTrophy ? "rgba(201, 168, 76, 0.45)" : "rgba(201, 168, 76, 0.2)";
-        markerEl.style.border = "2px solid #C9A84C";
-        markerEl.style.display = "flex";
-        markerEl.style.alignItems = "center";
-        markerEl.style.justifyContent = "center";
-        markerEl.style.boxShadow = "0 0 10px rgba(201, 168, 76, 0.3)";
-        markerEl.style.transition = "transform 0.2s ease, background-color 0.2s ease";
-
-        if (isTrophy) {
-          const dot = document.createElement("div");
-          dot.style.width = "6px";
-          dot.style.height = "6px";
-          dot.style.backgroundColor = "#C9A84C";
-          dot.style.borderRadius = "50%";
-          markerEl.appendChild(dot);
-        }
-
-        const popup = new mapboxgl.Popup({ offset: diameter / 2 + 6, closeButton: false }).setHTML(
-          `<div style="font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: #1c1f26; padding: 4px 6px;">
-            ${proj.name}
-            <div style="font-size: 10px; color: #b89354; font-weight: 400; margin-top: 2px;">${formatPriceStr(proj.priceFrom)}</div>
-          </div>`
-        );
-
-        new mapboxgl.Marker(markerEl)
-          .setLngLat([proj.lng, proj.lat])
-          .setPopup(popup)
-          .addTo(map);
-
-        markerEl.addEventListener("click", () => {
-          router.push(propertyPath(proj.slug));
-        });
-
-        bounds.extend([proj.lng, proj.lat]);
+      const map = new mapboxgl.Map({
+        container: mapContainerRef.current,
+        style: "mapbox://styles/mapbox/dark-v11",
+        center: center,
+        zoom: 13,
+        scrollZoom: false,
+        attributionControl: true,
       });
 
-      if (validCoordProjects.length > 1) {
-        map.fitBounds(bounds, { padding: 50, maxZoom: 15 });
-      }
+      mapRef.current = map;
+      map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
+
+      map.on("load", () => {
+        map.resize();
+
+        const prices = validCoordProjects
+          .map((p) => p.maxPrice ?? p.minPrice)
+          .filter((v): v is number => v != null && v > 0);
+        const minP = prices.length ? Math.min(...prices) : null;
+        const maxP = prices.length ? Math.max(...prices) : null;
+
+        const bounds = new mapboxgl.LngLatBounds();
+
+        validCoordProjects.forEach((proj) => {
+          const priceVal = proj.maxPrice ?? proj.minPrice;
+          let diameter = 18;
+          if (priceVal && minP && maxP && minP !== maxP) {
+            diameter = 12 + Math.min(1, Math.max(0, (priceVal - minP) / (maxP - minP))) * 16;
+          }
+
+          const isTrophy = priceVal != null && maxP != null && priceVal >= maxP * 0.85;
+
+          const markerEl = document.createElement("div");
+          markerEl.className = "cursor-pointer group relative";
+          markerEl.style.width = `${diameter}px`;
+          markerEl.style.height = `${diameter}px`;
+          markerEl.style.borderRadius = "50%";
+          markerEl.style.backgroundColor = isTrophy ? "rgba(201, 168, 76, 0.45)" : "rgba(201, 168, 76, 0.2)";
+          markerEl.style.border = "2px solid #C9A84C";
+          markerEl.style.display = "flex";
+          markerEl.style.alignItems = "center";
+          markerEl.style.justifyContent = "center";
+          markerEl.style.boxShadow = "0 0 10px rgba(201, 168, 76, 0.3)";
+          markerEl.style.transition = "transform 0.2s ease, background-color 0.2s ease";
+
+          if (isTrophy) {
+            const dot = document.createElement("div");
+            dot.style.width = "6px";
+            dot.style.height = "6px";
+            dot.style.backgroundColor = "#C9A84C";
+            dot.style.borderRadius = "50%";
+            markerEl.appendChild(dot);
+          }
+
+          const popup = new mapboxgl.Popup({ offset: diameter / 2 + 6, closeButton: false }).setHTML(
+            `<div style="font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: #1c1f26; padding: 4px 6px;">
+              ${proj.name}
+              <div style="font-size: 10px; color: #b89354; font-weight: 400; margin-top: 2px;">${formatPriceStr(proj.priceFrom)}</div>
+            </div>`
+          );
+
+          new mapboxgl.Marker(markerEl)
+            .setLngLat([proj.lng, proj.lat])
+            .setPopup(popup)
+            .addTo(map);
+
+          markerEl.addEventListener("click", () => {
+            router.push(propertyPath(proj.slug));
+          });
+
+          bounds.extend([proj.lng, proj.lat]);
+        });
+
+        if (validCoordProjects.length > 1) {
+          map.fitBounds(bounds, { padding: 50, maxZoom: 15 });
+        }
+      });
+
+      // Handle container resize
+      resizeTimer = setTimeout(() => {
+        if (mapRef.current) {
+          mapRef.current.resize();
+        }
+      }, 250);
     });
 
-    // Handle container resize
-    const resizeTimer = setTimeout(() => {
-      if (mapRef.current) {
-        mapRef.current.resize();
-      }
-    }, 250);
-
     return () => {
+      cancelled = true;
       clearTimeout(resizeTimer);
       if (mapRef.current) {
         mapRef.current.remove();
@@ -389,11 +419,10 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
       {/* Main Neighborhood Banner & Intro */}
       <section className="neighborhood-header">
         <div className="neighborhood-container">
-          <nav className="neighborhood-breadcrumbs">
-            <Link href="/">Home</Link>
-            <span className="mx-2">&middot;</span>
-            <span className="text-[#1c1f26]">{hood.name}</span>
-          </nav>
+          <Breadcrumbs
+            className="mb-4"
+            items={[{ name: "Home", path: "/" }, { name: "Neighborhoods", path: "/neighborhood" }, { name: hood.name }]}
+          />
 
           <h1 className="neighborhood-title">{hood.headline}</h1>
           <p className="neighborhood-lead">{hood.description}</p>
@@ -446,6 +475,41 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
           </div>
         </div>
       </section>
+
+      {guide && (
+        <section className="bg-white py-16 text-[#1c1f26]">
+          <div className="mx-auto max-w-[800px] px-6">
+            {guide.sections.map((section) => (
+              <div key={section.title} className="mb-10">
+                <h2 className="mb-4 font-serif text-2xl font-normal md:text-3xl">{section.title}</h2>
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph} className="mb-4 text-[16px] font-light leading-[1.8] text-[#535862]">{paragraph}</p>
+                ))}
+                {section.title === "Price context" && priceSummary && (
+                  <p className="mb-4 text-[16px] font-light leading-[1.8] text-[#535862]">{priceSummary}</p>
+                )}
+              </div>
+            ))}
+            {hasInventory && (
+              <div className="mb-8">
+                <h2 className="mb-4 font-serif text-2xl font-normal md:text-3xl">Buildings in {hood.name}</h2>
+                <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                  {allHoodProjects.map((proj) => (
+                    <li key={proj.slug} className="text-[16px] font-light text-[#535862]">
+                      <Link href={propertyPath(proj.slug)} className="text-[#9d7532] underline">{proj.name}</Link>
+                      {proj.completion && !/tbd|tba|undefined/i.test(proj.completion) ? `, delivery ${proj.completion}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p className="m-0 text-[13px] text-[#7c8498]">
+              School assignments depend on the address and can change. Travel times are approximate. Pricing and
+              availability are subject to change by the developer or seller.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* Inventory & Projects List */}
       {hasInventory && (
@@ -503,9 +567,9 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
                           .join(" · ");
 
                         return (
-                          <div
+                          <Link
                             key={proj.slug}
-                            onClick={() => router.push(propertyPath(proj.slug))}
+                            href={propertyPath(proj.slug)}
                             className="neighborhood-property-card"
                           >
                             <div className="npc-image-wrap">
@@ -526,11 +590,7 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
                             <div className="npc-details">
                               <div className="npc-header">
                                 <div className="npc-title-row">
-                                  <h4 className="npc-name">
-                                    <Link href={propertyPath(proj.slug)} onClick={(e) => e.stopPropagation()}>
-                                      {proj.name}
-                                    </Link>
-                                  </h4>
+                                  <h3 className="npc-name">{proj.name}</h3>
                                   <span className="npc-dot" style={{ background: conf.dot }} />
                                 </div>
                                 <span className="npc-meta">{displayMeta}</span>
@@ -547,7 +607,7 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
                                 </div>
                               </div>
                             </div>
-                          </div>
+                          </Link>
                         );
                       })}
                     </div>
@@ -568,9 +628,9 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
                       .join(" · ");
 
                     return (
-                      <div
+                      <Link
                         key={proj.slug}
-                        onClick={() => router.push(propertyPath(proj.slug))}
+                        href={propertyPath(proj.slug)}
                         className="neighborhood-property-card"
                       >
                         <div className="npc-image-wrap">
@@ -591,11 +651,7 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
                         <div className="npc-details">
                           <div className="npc-header">
                             <div className="npc-title-row">
-                              <h4 className="npc-name">
-                                <Link href={propertyPath(proj.slug)} onClick={(e) => e.stopPropagation()}>
-                                  {proj.name}
-                                </Link>
-                              </h4>
+                              <h3 className="npc-name">{proj.name}</h3>
                               <span className="npc-dot" style={{ background: conf.dot }} />
                             </div>
                             <span className="npc-meta">{displayMeta}</span>
@@ -612,7 +668,7 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
                             </div>
                           </div>
                         </div>
-                      </div>
+                      </Link>
                     );
                   })}
                 </div>

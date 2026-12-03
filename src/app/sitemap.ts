@@ -5,59 +5,64 @@ import { Ht } from "@/src/data/neighborhoods";
 import { insightArticles } from "@/src/data/insights";
 import { SITE_URL } from "@/src/lib/site-url";
 import { propertyPath } from "@/src/lib/property-path";
-
-/** Date of the last editorial change to the static, neighborhood and building pages. Bump it when you edit them. */
-const CONTENT_UPDATED = new Date("2026-11-30");
+import { CONTENT_UPDATED } from "@/src/lib/site-config";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
+  const updated = new Date(CONTENT_UPDATED);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
-      lastModified: CONTENT_UPDATED,
+      lastModified: updated,
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
       url: `${baseUrl}/waterfront`,
-      lastModified: CONTENT_UPDATED,
+      lastModified: updated,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/map`,
-      lastModified: CONTENT_UPDATED,
+      lastModified: updated,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/neighborhood`,
+      lastModified: updated,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/insights`,
-      lastModified: CONTENT_UPDATED,
+      lastModified: updated,
       changeFrequency: "weekly",
       priority: 0.7,
     },
     {
       url: `${baseUrl}/find-my-project`,
-      lastModified: CONTENT_UPDATED,
+      lastModified: updated,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
       url: `${baseUrl}/privacy`,
-      lastModified: CONTENT_UPDATED,
+      lastModified: updated,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}/compare`,
-      lastModified: CONTENT_UPDATED,
+      lastModified: updated,
       changeFrequency: "weekly",
       priority: 0.6,
     },
     ...["branded-residences", "penthouses", "about", "deposits"].map((path) => ({
       url: `${baseUrl}/${path}`,
-      lastModified: CONTENT_UPDATED,
+      lastModified: updated,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
@@ -66,7 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic Neighborhoods
   const neighborhoodRoutes: MetadataRoute.Sitemap = Object.keys(Ht).map((slug) => ({
     url: `${baseUrl}/neighborhood/${slug}`,
-    lastModified: CONTENT_UPDATED,
+    lastModified: updated,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
@@ -87,9 +92,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const bySlug = new Map(
       [...getPreconstructionProjects(), ...liveProperties].map((property) => [property.slug, property])
     );
+    // /atma, /faena and /619-brickell are already listed once here under their canonical path.
     propertyRoutes = [...bySlug.values()].map((prop) => ({
       url: `${baseUrl}${propertyPath(prop.slug)}`,
-      lastModified: prop.dateAdded && new Date(prop.dateAdded) > CONTENT_UPDATED ? new Date(prop.dateAdded) : CONTENT_UPDATED,
+      lastModified: prop.dateAdded && !Number.isNaN(Date.parse(prop.dateAdded)) ? new Date(prop.dateAdded) : updated,
       changeFrequency: "daily",
       priority: prop.isFeatured ? 0.9 : 0.7,
     }));
