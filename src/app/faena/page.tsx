@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { readInquiryAccess, INQUIRY_ACCESS_COOKIE } from "@/src/lib/server/inquiry-access";
 import { getIdxPropertyBySlug } from "@/src/lib/server/idx-properties";
-import PropertyDetailWrapper from "@/src/features/Property/components/PropertyDetailWrapper";
+import { PropertyView } from "@/src/features/Property/components/PropertyView";
 
 const slug = "faena-residences-miami";
 
@@ -13,7 +13,7 @@ export async function generateMetadata() {
   if (!project) return { title: "Faena Residences Miami" };
 
   const title = "Faena Residences Miami | Pricing & Floor Plans";
-  const description = "Explore Faena Residences Miami pricing, floor plans, availability and private presentation options in Brickell. Request current developer information from Zachary Akers.";
+  const description = "Faena Residences Miami in Brickell: pricing, floor plans, deposit schedule and availability. Request current developer information from Zachary Akers.";
   return {
     title,
     description,
@@ -27,5 +27,5 @@ export default async function FaenaPage() {
   if (!project) notFound();
   const access = readInquiryAccess((await cookies()).get(INQUIRY_ACCESS_COOKIE)?.value);
 
-  return <PropertyDetailWrapper slug={slug} name={project.name} hasAccess={Boolean(access)} expiresAt={access?.expiresAt} initialProject={project} />;
+  return <PropertyView slug={slug} project={project} hasAccess={Boolean(access)} expiresAt={access?.expiresAt} />;
 }

@@ -13,7 +13,7 @@ export function AdvisorSection() {
           <div className="relative aspect-[0.78/1] bg-[#d9d1c5]">
             <Image
               fill
-              src="/images/imagereader.webp"
+              src="/images/zachary-akers.webp"
               alt="Zachary Akers"
               className="object-cover"
               sizes="(max-width: 768px) 100vw, 380px"

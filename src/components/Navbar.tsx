@@ -120,29 +120,25 @@ export function Navbar({
 
           {/* Neighborhoods Dropdown */}
           <div className="relative group">
-            <button
-              type="button"
+            <Link
+              href="/neighborhood/brickell"
               className={`nav-dropdown flex items-center gap-1 ${isNeighborhood ? "nav-link-active" : ""}`}
-              onClick={() => router.push("/neighborhood")}
               aria-haspopup="true"
             >
               Neighborhoods
               <span aria-hidden="true" className="text-[10px] ml-0.5">⌄</span>
-            </button>
+            </Link>
             <div className="nav-dropdown-menu" role="menu">
               {Object.entries(Ht).map(([slug, data]) => (
-                <button
+                <Link
                   key={slug}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    router.push(`/neighborhood/${slug}`);
-                  }}
+                  href={`/neighborhood/${slug}`}
+                  prefetch={false}
                   className="nav-dropdown-item"
                   role="menuitem"
                 >
                   {data.name}
-                </button>
+                </Link>
               ))}
             </div>
           </div>

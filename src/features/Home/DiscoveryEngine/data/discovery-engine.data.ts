@@ -5,7 +5,7 @@ export const projectNames: ProjectName[] = [
   "29 Indian Creek",
   "619 Brickell (Nobu Residences)",
   "Aman Residences",
-  "Anantara Residences Miami",
+  "Anantara Miami Resort & Residences",
   "Aria Reserve",
   "Atma Miami by Aman",
   "B Residences",

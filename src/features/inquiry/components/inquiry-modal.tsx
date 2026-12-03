@@ -241,7 +241,7 @@ export default function InquiryModal({
         ) : (
           <>
             <div className="consultation-heading">
-              <img src="/images/imagereader.webp" alt="Zachary Akers" className="consultation-avatar" />
+              <img src="/images/zachary-akers.webp" alt="Zachary Akers" className="consultation-avatar" />
               <h3 id="inquiry-modal-title">
                 Connect with <em>Zachary Akers</em>
               </h3>

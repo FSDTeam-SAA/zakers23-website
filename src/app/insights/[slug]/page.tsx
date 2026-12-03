@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { InsightDetailPage } from "@/src/features/Insights/components/insight-detail-page";
 import { insightArticles } from "@/src/data/insights";
 import { SITE_URL } from "@/src/lib/site-url";
@@ -11,12 +12,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const article = insightArticles.find((a) => a.slug === slug);
-  if (!article) {
-    return {
-      title: "Article Not Found | Miami New Development",
-      description: "Explore Miami's best pre-construction condos and new developments.",
-    };
-  }
+  if (!article) notFound();
   return {
     title: article.title,
     description: article.excerpt,
@@ -28,10 +24,10 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
   const article = insightArticles.find((item) => item.slug === slug);
+  if (!article) notFound();
   return (
     <>
-      {article && (
-        <script
+      <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
@@ -47,8 +43,7 @@ export default async function Page({ params }: PageProps) {
               publisher: { "@type": "Organization", name: "The Miami Condo Source" },
             }),
           }}
-        />
-      )}
+      />
       <InsightDetailPage slug={slug} />
     </>
   );

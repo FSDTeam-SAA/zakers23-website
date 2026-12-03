@@ -1,5 +1,8 @@
+import { notFound } from "next/navigation";
+import { JsonLd } from "@/src/components/JsonLd";
+import { neighborhoodList } from "@/src/lib/structured-data";
 import NeighborhoodDetailWrapper from "@/src/features/Neighborhood/components/NeighborhoodDetailWrapper";
-import { Ht } from "@/src/data/neighborhoods";
+import { Ht, getNeighborhoodNames } from "@/src/data/neighborhoods";
 import { getPreconstructionProjects } from "@/src/lib/server/idx-properties";
 
 export const revalidate = 3600;
@@ -30,5 +33,15 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
   const properties = getPreconstructionProjects();
-  return <NeighborhoodDetailWrapper slug={slug} initialProjects={properties} />;
+  const hood = Ht[slug];
+  if (!hood) notFound();
+  const names = getNeighborhoodNames(slug);
+  const slugs = properties.filter((p) => names.includes(p.neighborhood)).map((p) => p.slug);
+
+  return (
+    <>
+      {slugs.length > 0 && <JsonLd data={neighborhoodList(hood.headline, slugs)} />}
+      <NeighborhoodDetailWrapper slug={slug} initialProjects={properties} />
+    </>
+  );
 }

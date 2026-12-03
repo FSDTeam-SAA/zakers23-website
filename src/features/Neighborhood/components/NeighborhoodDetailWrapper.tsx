@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 
 const NeighborhoodDetailPageClient = dynamic(
   () => import("./NeighborhoodDetailPage"),
-  { ssr: false }
+  { ssr: true }
 );
 
 export default function NeighborhoodDetailWrapper({ slug, initialProjects }: { slug: string; initialProjects?: any[] }) {

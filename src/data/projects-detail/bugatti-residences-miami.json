@@ -140,7 +140,7 @@
   "heroImgPosition": "center top",
   "hoa": "TBD",
   "id": 57,
-  "img": "/images/bugatti/dusk-unbranded.webp",
+  "img": "/images/bugatti/bugatti-residences-miami-dusk.webp",
   "imgCaptions": {
     "3": {
       "kicker": "The C-line",
@@ -158,10 +158,10 @@
     "2": "center 15%"
   },
   "imgs": [
-    "/images/bugatti/dusk-unbranded.webp",
+    "/images/bugatti/bugatti-residences-miami-dusk.webp",
     "/images/bugatti/dusk-unbranded-wide.webp",
     "/images/bugatti/daytime-unbranded.webp",
-    "/images/bugatti/evening-unbranded.webp",
+    "/images/bugatti/bugatti-residences-miami-evening.webp",
     "/images/bugatti/evening-unbranded-wide.webp",
     "/images/bugatti/center-logo---wide-day-time.webp",
     "/images/bugatti/center-logo---night-time.webp",

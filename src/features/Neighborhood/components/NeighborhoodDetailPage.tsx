@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { propertyPath } from "@/src/lib/property-path";
 import { useRouter } from "next/navigation";
 import mapboxgl from "mapbox-gl";
 import { Ht, getNeighborhoodNames, getNeighborhoodSlug } from "@/src/data/neighborhoods";
@@ -331,7 +332,7 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
           .addTo(map);
 
         markerEl.addEventListener("click", () => {
-          router.push(`/property/${proj.slug}`);
+          router.push(propertyPath(proj.slug));
         });
 
         bounds.extend([proj.lng, proj.lat]);
@@ -390,8 +391,6 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
         <div className="neighborhood-container">
           <nav className="neighborhood-breadcrumbs">
             <Link href="/">Home</Link>
-            <span className="mx-2">&middot;</span>
-            <Link href="/neighborhood">Neighborhoods</Link>
             <span className="mx-2">&middot;</span>
             <span className="text-[#1c1f26]">{hood.name}</span>
           </nav>
@@ -506,7 +505,7 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
                         return (
                           <div
                             key={proj.slug}
-                            onClick={() => router.push(`/property/${proj.slug}`)}
+                            onClick={() => router.push(propertyPath(proj.slug))}
                             className="neighborhood-property-card"
                           >
                             <div className="npc-image-wrap">
@@ -527,7 +526,11 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
                             <div className="npc-details">
                               <div className="npc-header">
                                 <div className="npc-title-row">
-                                  <h4 className="npc-name">{proj.name}</h4>
+                                  <h4 className="npc-name">
+                                    <Link href={propertyPath(proj.slug)} onClick={(e) => e.stopPropagation()}>
+                                      {proj.name}
+                                    </Link>
+                                  </h4>
                                   <span className="npc-dot" style={{ background: conf.dot }} />
                                 </div>
                                 <span className="npc-meta">{displayMeta}</span>
@@ -567,7 +570,7 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
                     return (
                       <div
                         key={proj.slug}
-                        onClick={() => router.push(`/property/${proj.slug}`)}
+                        onClick={() => router.push(propertyPath(proj.slug))}
                         className="neighborhood-property-card"
                       >
                         <div className="npc-image-wrap">
@@ -588,7 +591,11 @@ export default function NeighborhoodDetailPage({ slug, initialProjects }: { slug
                         <div className="npc-details">
                           <div className="npc-header">
                             <div className="npc-title-row">
-                              <h4 className="npc-name">{proj.name}</h4>
+                              <h4 className="npc-name">
+                                <Link href={propertyPath(proj.slug)} onClick={(e) => e.stopPropagation()}>
+                                  {proj.name}
+                                </Link>
+                              </h4>
                               <span className="npc-dot" style={{ background: conf.dot }} />
                             </div>
                             <span className="npc-meta">{displayMeta}</span>

@@ -16,6 +16,10 @@ import { TurnstileWidget } from "@/src/components/TurnstileWidget";
 import MobileNavMenu from "@/src/components/MobileNavMenu";
 import { Navbar } from "@/src/components/Navbar";
 import PropertyDetailSkeleton from "./PropertyDetailSkeleton";
+import { Breadcrumbs } from "./Breadcrumbs";
+import { FloorPlanDownload } from "./FloorPlanDownload";
+import { PropertyGuide, type GuideSection } from "./PropertyGuide";
+import { propertyPath } from "@/src/lib/property-path";
 import ResalePropertyDetailPage from "./ResalePropertyDetailPage";
 import { handleImageError, FALLBACK_IMAGE_URL, LUXURY_FALLBACK_IMAGE_URL, getSafeImageUrl } from "@/src/lib/image-utils";
 
@@ -63,6 +67,9 @@ interface MapProject {
   featureVideoPlacement?: string;
   videoTourId?: string;
   floorPlanPdf?: string;
+  faq?: Array<{ question: string; answer: string }>;
+  guideSections?: GuideSection[];
+  advisorTake?: string;
   factSheetURL?: string;
   keyMetrics?: any[];
   tagline?: string;
@@ -781,6 +788,8 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
           </button>
         </div>
 
+        <Breadcrumbs name={project.name} neighborhood={project.neighborhood} />
+
         {/* Kicker & Title */}
         <span className="text-[12px] tracking-[0.3em] uppercase text-[#B38E36] font-semibold block mb-2">
           {project.neighborhood} &middot; {stageConfig.label || "Pre-Construction"}
@@ -922,14 +931,7 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
               </div>
 
               {project.floorPlanPdf && (
-                <a
-                  href={project.floorPlanPdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 border border-[#B38E36] text-[#B38E36] hover:bg-[#B38E36] hover:text-white transition-colors text-[12px] uppercase tracking-[0.2em] font-semibold self-start sm:self-auto rounded-[2px]"
-                >
-                  <span>📄 Download Complete Floor Plans (PDF)</span>
-                </a>
+                <FloorPlanDownload href={project.floorPlanPdf} projectName={project.name} />
               )}
             </div>
 
@@ -1152,6 +1154,9 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
             </div>
           </div>
         )}
+
+        {/* Quick facts, building notes and buyer questions */}
+        {isPreconstruction && <PropertyGuide project={project} />}
 
         {/* Real MLS Specs Grid */}
         <div className="mb-14">
@@ -1480,7 +1485,7 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
               <div className="relative aspect-[0.82/1] w-full max-w-[280px] mx-auto rounded-[3px] overflow-hidden bg-[#d9d1c5] border border-[#e2e8f0]">
                 <Image
                   fill
-                  src="/images/imagereader.webp"
+                  src="/images/zachary-akers.webp"
                   alt="Zachary Akers"
                   sizes="280px"
                   className="object-cover"
@@ -1665,7 +1670,7 @@ export default function PropertyDetailPage({ slug, initialProject }: { slug: str
               return (
                 <div
                   key={proj.slug}
-                  onClick={() => router.push(`/property/${proj.slug}`)}
+                  onClick={() => router.push(propertyPath(proj.slug))}
                   className="neighborhood-property-card bg-white cursor-pointer"
                 >
                   <div className="npc-image-wrap relative aspect-[1.3/1]">

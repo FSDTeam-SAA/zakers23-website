@@ -15,6 +15,8 @@ import { HoneypotField } from "@/src/components/HoneypotField";
 import MobileNavMenu from "@/src/components/MobileNavMenu";
 import { Navbar } from "@/src/components/Navbar";
 import { handleImageError, LUXURY_FALLBACK_IMAGE_URL, getSafeImageUrl } from "@/src/lib/image-utils";
+import { Breadcrumbs } from "./Breadcrumbs";
+import { propertyPath } from "@/src/lib/property-path";
 
 export interface ResaleProperty {
   id: number;
@@ -429,6 +431,7 @@ export default function ResalePropertyDetailPage({
 
         {/* Resale Estate Headline Kicker & Title */}
         <div className="mb-10">
+          <Breadcrumbs name={property.name} neighborhood={property.neighborhood} />
           <span className="text-[12px] tracking-[0.3em] uppercase text-[#B38E36] font-semibold block mb-2">
             {property.neighborhood} &middot;{" "}
             {property.propertySubtypeLabel ||
@@ -742,7 +745,7 @@ export default function ResalePropertyDetailPage({
             <div className="relative aspect-[0.82/1] w-full max-w-[260px] mx-auto rounded-[3px] overflow-hidden bg-[#d9d1c5] border border-[#e2e8f0]">
               <Image
                 fill
-                src="/images/imagereader.webp"
+                src="/images/zachary-akers.webp"
                 alt="Zachary Akers"
                 sizes="260px"
                 className="object-cover"
@@ -880,7 +883,7 @@ export default function ResalePropertyDetailPage({
               {relatedResaleHomes.map((item) => (
                 <div
                   key={item.slug}
-                  onClick={() => router.push(`/property/${item.slug}`)}
+                  onClick={() => router.push(propertyPath(item.slug))}
                   className="bg-white border border-[#e8e4db] rounded-[3px] overflow-hidden cursor-pointer hover:shadow-lg transition-all group"
                 >
                   <div className="relative aspect-[1.3/1] bg-[#0c1523] overflow-hidden">

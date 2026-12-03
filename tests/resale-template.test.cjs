@@ -125,14 +125,15 @@ test('featured-project.data.ts matches verified developer info and authentic bui
 test('Beta review fixes: hero single H1, local images, sitemap, privacy page, and redirects', () => {
   // 1. Single H1 on hero
   const heroContent = fs.readFileSync(path.join(__dirname, '../src/features/Home/HeroSection/componets/hero-section.tsx'), 'utf8');
-  assert.ok(heroContent.includes('index === 0 ? <h1>{slide.title}</h1> : <h2>{slide.title}</h2>'), 'Hero section must have only one H1 for slide 0');
+  assert.equal(heroContent.match(/<h1[ >]/g).length, 1, 'Hero section must have exactly one site-level H1');
+  assert.ok(!heroContent.includes('<h2>{slide.title}</h2>'), 'Slide titles must not be headings');
 
   // 2. Hero slides must use local images, not hotlinked S3
   const heroData = fs.readFileSync(path.join(__dirname, '../src/features/Home/HeroSection/data/hero-section.data.ts'), 'utf8');
   assert.ok(!heroData.includes('https://frasermiami.s3.amazonaws.com/ciprianiresidences'), 'Cipriani must not be hotlinked from S3');
-  assert.ok(heroData.includes('/images/cipriani/skyline.webp'), 'Cipriani must use local image asset');
-  assert.ok(heroData.includes('/images/rivage/beachhero.webp'), 'Rivage must use local image asset');
-  assert.ok(heroData.includes('FIRST ANANTARA IN THE U.S. · FROM $1.8M'), 'Anantara must use uniform From $1.8M format');
+  assert.ok(heroData.includes('/images/cipriani/cipriani-residences-brickell-skyline.webp'), 'Cipriani must use local image asset');
+  assert.ok(heroData.includes('/images/rivage/rivage-bal-harbour-oceanfront.webp'), 'Rivage must use local image asset');
+  assert.ok(heroData.includes('FIRST IN NORTH AMERICA · FROM $1.8M'), 'Anantara must use uniform From $1.8M format');
 
   // 3. Featured projects View All links to full listings page
   const featuredContent = fs.readFileSync(path.join(__dirname, '../src/features/Home/FeaturedProject/components/featured-projects-section.tsx'), 'utf8');

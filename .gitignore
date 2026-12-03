@@ -6,7 +6,9 @@ pnpm-lock.yaml
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-config.bat
 
 # env files (secrets)
-.env*.local
+.env
+.env.*
+!.env.example
+!.env.secret

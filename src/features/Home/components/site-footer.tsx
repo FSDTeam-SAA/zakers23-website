@@ -1,4 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
+import { Ht } from "@/src/data/neighborhoods";
+import { SOCIAL_LINKS } from "@/src/lib/social-links";
 
 export function SiteFooter() {
   return (
@@ -59,6 +62,33 @@ export function SiteFooter() {
             </div>
           </div>
         </div>
+
+        <nav
+          aria-label="Neighborhoods"
+          className="flex flex-wrap gap-x-5 gap-y-2 border-b border-[rgba(91,97,111,0.3)] py-6 text-[13px]"
+        >
+          {Object.entries(Ht).map(([slug, hood]) => (
+            <Link
+              key={slug}
+              href={`/neighborhood/${slug}`}
+              prefetch={false}
+              className="text-[#6e7485] transition-colors hover:text-[#d2b072]"
+            >
+              {hood.name}
+            </Link>
+          ))}
+          {SOCIAL_LINKS.map((social) => (
+            <a
+              key={social.href}
+              href={social.href}
+              target="_blank"
+              rel="me noopener"
+              className="text-[#d2b072] hover:underline"
+            >
+              {social.label}
+            </a>
+          ))}
+        </nav>
 
         <div className="grid grid-cols-1 gap-8 border-b border-[rgba(91,97,111,0.3)] py-6 text-[13px] leading-[1.72] text-[#4f5566] md:grid-cols-2 md:gap-12">
           <p className="m-0">

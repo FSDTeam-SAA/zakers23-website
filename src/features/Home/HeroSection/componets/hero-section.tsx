@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { HeroSlide } from "@/src/features/Home/HeroSection/types/hero-section.types";
 import { useHeroSlider } from "@/src/features/Home/HeroSection/hooks/use-hero-slider";
 import { handleImageError } from "@/src/lib/image-utils";
+import { propertyPath } from "@/src/lib/property-path";
 
 type HeroSectionProps = {
   slides: HeroSlide[];
@@ -30,6 +31,7 @@ export function HeroSection({ slides }: HeroSectionProps) {
       onTouchEnd={handleTouchEnd}
     >
       <div className="hero-sticky-frame">
+        <h1 className="hero-site-title">Miami New Development &amp; Pre-Construction Condos</h1>
         {slides.map((slide, index) => (
           <div
             key={slide.title}
@@ -50,12 +52,12 @@ export function HeroSection({ slides }: HeroSectionProps) {
             <div className="hero-content">
               <div className="hero-copy">
                 <p className="hero-eyebrow">{slide.eyebrow}</p>
-                {index === 0 ? <h1>{slide.title}</h1> : <h2>{slide.title}</h2>}
+                <p className="hero-title">{slide.title}</p>
                 <p className="hero-supporting">{slide.supporting}</p>
               </div>
               <div className="hero-actions">
                 {slide.slug ? (
-                  <Link className="cta-primary" href={`/property/${slide.slug}`}>
+                  <Link className="cta-primary" href={propertyPath(slide.slug)}>
                     View project
                   </Link>
                 ) : (

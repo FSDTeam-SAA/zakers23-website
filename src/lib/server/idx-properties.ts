@@ -46,6 +46,9 @@ export type IdxProject = {
   landscapeArchitect?: string;
   salesTeam?: string;
   depositStructure?: any;
+  faq?: Array<{ question: string; answer: string }>;
+  guideSections?: any[];
+  advisorTake?: string;
   floorPlans?: any[];
   amenities?: any[];
   amenitiesDescription?: string;
@@ -634,6 +637,9 @@ function normalize(record: Record<string, unknown>, index: number): IdxProject |
     landscapeArchitect: text(record.landscapeArchitect),
     salesTeam: text(record.salesTeam),
     depositStructure: record.depositStructure,
+    faq: Array.isArray(record.faq) ? record.faq : undefined,
+    guideSections: Array.isArray(record.guideSections) ? record.guideSections : undefined,
+    advisorTake: text(record.advisorTake) || undefined,
     floorPlans: Array.isArray(record.floorPlans) ? record.floorPlans : undefined,
     amenities: Array.isArray(record.amenities) ? record.amenities : undefined,
     amenitiesDescription: text(record.amenitiesDescription),

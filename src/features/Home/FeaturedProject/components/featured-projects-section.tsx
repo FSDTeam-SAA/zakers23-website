@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Project } from "@/src/features/Home/FeaturedProject/types/featured-project.types";
 import { handleImageError, getSafeImageUrl, LUXURY_FALLBACK_IMAGE_URL } from "@/src/lib/image-utils";
+import { propertyPath } from "@/src/lib/property-path";
 type FeaturedProjectsSectionProps = { projects: Project[] };
 
 export function FeaturedProjectsSection({ projects }: FeaturedProjectsSectionProps) {
@@ -9,6 +10,7 @@ export function FeaturedProjectsSection({ projects }: FeaturedProjectsSectionPro
     <section
       className="bg-[var(--sand)] px-5 py-14 md:px-7 md:py-[82px]"
       id="featured-projects"
+      aria-labelledby="featured-heading"
     >
       <div className="mx-auto max-w-[1420px]">
         <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -17,10 +19,11 @@ export function FeaturedProjectsSection({ projects }: FeaturedProjectsSectionPro
               Curated Selection
             </span>
             <h2
+              id="featured-heading"
               className="m-0 text-[28px] font-normal tracking-[-0.015em] text-[var(--ink)] md:text-[34px]"
               style={{ fontFamily: "var(--font-serif), serif" }}
             >
-              Featured Projects
+              Featured Miami Pre-Construction Projects
             </h2>
           </div>
           <Link
@@ -40,7 +43,7 @@ export function FeaturedProjectsSection({ projects }: FeaturedProjectsSectionPro
             >
               <Link
                 className="block overflow-hidden rounded-[3px] border border-[#cec7ba] bg-[#f3efe6] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#bbb19f] hover:shadow-[0_12px_24px_rgba(28,31,38,0.08)] focus:outline-none"
-                href={project.slug ? `/property/${project.slug}` : "#contact"}
+                href={project.slug ? propertyPath(project.slug) : "#contact"}
               >
                 <div className="relative aspect-[0.765/1] overflow-hidden bg-[#d8d2c4]">
                   <Image

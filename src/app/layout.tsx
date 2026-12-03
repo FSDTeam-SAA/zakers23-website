@@ -9,32 +9,36 @@ import { GoogleTag } from "@/src/components/GoogleTag";
 import { InquiryProvider } from "@/src/features/inquiry/components/inquiry-provider";
 import { Toaster } from "sonner";
 import { isPreviewDeployment, SITE_URL } from "@/src/lib/site-url";
+import { JsonLd } from "@/src/components/JsonLd";
+import { siteGraph } from "@/src/lib/structured-data";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  referrer: "no-referrer",
+  referrer: "strict-origin-when-cross-origin",
   title: {
-    default: "Miami New Development | Pre-Construction Condos & Luxury Waterfront Estates",
+    default: "Miami Pre-Construction Condos & New Developments | The Miami Condo Source",
     template: "%s | Zachary Akers",
   },
   description:
-    "Explore Miami's finest pre-construction condos, new developments, and luxury waterfront estates. Market intelligence, floor plans, and private presentations from Zachary Akers, ONE Sotheby's International Realty.",
-  alternates: {
-    canonical: "/",
+    "Curated Miami pre-construction and branded residences, from Brickell to Bal Harbour. Pricing, deposit schedules and floor plans from Zachary Akers, ONE Sotheby's.",
+  // Search Console / Bing ownership tags: set these in the hosting environment.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
   },
   openGraph: {
-    title: "Miami New Development & Luxury Waterfront Estates | Zachary Akers",
-    description:
-      "Explore Miami's best pre-construction condos and luxury waterfront estates. Pricing, floor plans, and private presentations with Zachary Akers, ONE Sotheby's International Realty.",
-    url: "/",
-    siteName: "Miami New Development | Zachary Akers",
+    title: "Miami Pre-Construction Condos & New Developments | The Miami Condo Source",
+    description: "Curated Miami pre-construction and branded residences, from Brickell to Bal Harbour. Pricing, deposit schedules and floor plans from Zachary Akers, ONE Sotheby's.",
+    siteName: "The Miami Condo Source",
     locale: "en_US",
     type: "website",
     images: [
       {
-        url: "/images/anantara/aerial-helipad-day.webp",
+        url: "/images/anantara/anantara-miami-resort-residences-aerial.webp",
         width: 1200,
         height: 630,
         alt: "Miami Luxury Real Estate & New Developments",
@@ -43,9 +47,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Miami New Development | Zachary Akers",
-    description: "Miami's finest luxury waterfront estates and pre-construction developments.",
-    images: ["/images/anantara/aerial-helipad-day.webp"],
+    title: "Miami Pre-Construction Condos & New Developments | The Miami Condo Source",
+    description: "Curated Miami pre-construction and branded residences, from Brickell to Bal Harbour. Pricing, deposit schedules and floor plans from Zachary Akers, ONE Sotheby's.",
+    images: ["/images/anantara/anantara-miami-resort-residences-aerial.webp"],
   },
   robots: isPreviewDeployment ? { index: false, follow: false } : undefined,
   icons: {
@@ -93,21 +97,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           closeButton
           theme="light"
         />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": ["RealEstateAgent", "Organization"],
-              name: "Zachary Akers | The Miami Condo Source",
-              url: SITE_URL,
-              email: "Zakers@onesothebysrealty.com",
-              telephone: "+1-305-343-5371",
-              areaServed: "Miami, Florida",
-              parentOrganization: { "@type": "Organization", name: "ONE Sotheby's International Realty" },
-            }),
-          }}
-        />
+        <JsonLd data={siteGraph()} />
       </body>
     </html>
   );
